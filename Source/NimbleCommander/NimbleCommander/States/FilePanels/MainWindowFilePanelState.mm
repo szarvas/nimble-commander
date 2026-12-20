@@ -900,6 +900,8 @@ static void AskAboutStoppingRunningOperations(NSWindow *_window, std::function<v
 {
     m_SeparatorLine.borderColor = nc::CurrentTheme().FilePanelsGeneralTopSeparatorColor();
     [self setNeedsDisplay:true];
+    [m_SplitView.leftTabbedHolder setNeedsDisplay:true];
+    [m_SplitView.rightTabbedHolder setNeedsDisplay:true];
 }
 
 - (void)updateBottomConstraint

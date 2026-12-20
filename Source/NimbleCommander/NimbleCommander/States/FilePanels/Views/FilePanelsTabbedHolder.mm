@@ -4,6 +4,7 @@
 #include <Panel/UI/PanelTabBarView.h>
 #include <NimbleCommander/States/FilePanels/PanelController.h>
 #include <NimbleCommander/States/FilePanels/PanelView.h>
+#include <NimbleCommander/Core/Theming/Theme.h>
 #include <Utility/ActionsShortcutsManager.h>
 #include <Utility/ObjCpp.h>
 
@@ -77,6 +78,18 @@
 - (BOOL)isOpaque
 {
     return true;
+}
+
+- (BOOL)wantsUpdateLayer
+{
+    return true;
+}
+
+- (void)updateLayer
+{
+    // The tab bar doesn't paint its own background and a theme can make tabs transparent, so provide a background
+    // here. Otherwise whatever is located below the panels, i.e. the overlapped terminal, becomes visible through it.
+    self.layer.backgroundColor = nc::CurrentTheme().FilePanelsGeneralOverlayColor().CGColor;
 }
 
 - (void)doLayoutTabless
