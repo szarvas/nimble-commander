@@ -14,6 +14,8 @@
 #include <Utility/StringExtras.h>
 #include <Utility/ObjCpp.h>
 #include <algorithm>
+#include <atomic>
+#include <vector>
 
 using namespace nc;
 using namespace nc::term;
@@ -21,7 +23,6 @@ using namespace std::literals;
 
 static const auto g_UseDefault = "terminal.useDefaultLoginShell";
 static const auto g_CustomPath = "terminal.customShellPath";
-static const auto g_BashPromptInputDelay = 10ms;
 static const auto g_TaskStartInputDelay = 50ms;
 static const auto g_LongProcessDelay = 100ms;
 
@@ -35,8 +36,19 @@ static const auto g_LongProcessDelay = 100ms;
     std::function<void()> m_OnShellCWDChanged;
     std::function<void()> m_OnLongTaskStarted;
     std::function<void()> m_OnLongTaskFinished;
+    // Set when anything is sent to the shell as user input, reset when the shell is about to print a new prompt.
+    // While it's false, the command line is known to be empty regardless of what the prompt looks like on the screen.
+    std::atomic_bool m_InputSincePrompt;
+
+    // Set once the launched shell has reported its first prompt. Before that the shell is still starting up (reading
+    // its startup files) and must not be fed with any commands.
+    std::atomic_bool m_SeenPrompt;
+
+    // A snapshot of the command line taken right before the first user input after a prompt: where the cursor was
+    // and what was already drawn from the cursor to the end of that line (e.g. a right-side prompt).
     int m_BashCommandStartX;
     int m_BashCommandStartY;
+    std::vector<char32_t> m_PristineCommandLineTail;
     volatile bool m_RunningLongTask;
 }
 
@@ -49,6 +61,8 @@ static const auto g_LongProcessDelay = 100ms;
     self = [super initWithFrame:frameRect];
     if( self ) {
         m_BashCommandStartX = m_BashCommandStartY = std::numeric_limits<int>::max();
+        m_InputSincePrompt = false;
+        m_SeenPrompt = false;
         m_RunningLongTask = false;
         m_InitalWD = nc::base::CommonPaths::Home();
         __weak FilePanelOverlappedTerminal *weak_self = self;
@@ -81,6 +95,7 @@ static const auto g_LongProcessDelay = 100ms;
         // input translator
         m_InputTranslator = std::make_unique<InputTranslatorImpl>();
         m_InputTranslator->SetOuput([=](std::span<const std::byte> _bytes) {
+            [static_cast<FilePanelOverlappedTerminal *>(weak_self) noteUserInput];
             task_ptr->WriteChildInput(std::string_view(reinterpret_cast<const char *>(_bytes.data()), _bytes.size()));
         });
 
@@ -149,7 +164,10 @@ static const auto g_LongProcessDelay = 100ms;
 - (void)onBashPrompt:(std::string_view) [[maybe_unused]] _cwd cwdChanged:(bool)_changed
 {
     dispatch_assert_background_queue();
-    dispatch_to_main_queue_after(g_BashPromptInputDelay, [=] { [self guessWhereCommandLineIs]; });
+
+    // The shell is about to print a fresh prompt, so whatever was typed before is gone.
+    m_InputSincePrompt = false;
+    m_SeenPrompt = true;
 
     if( _changed )
         dispatch_to_main_queue([=] {
@@ -186,19 +204,27 @@ static const auto g_LongProcessDelay = 100ms;
     }
 }
 
-- (void)guessWhereCommandLineIs
+static char32_t NormalizedSpace(const ScreenBuffer::Space &_sp) noexcept
 {
-    //    m_TermScrollView.screen.Lock();
+    return _sp.l == 0 ? U' ' : _sp.l;
+}
 
-    //    cout << m_TermScrollView.screen.Buffer().DumpScreenAsANSI() << endl;
-    //    printf( "cursor is at (%d, %d)\n",
-    //           m_TermScrollView.screen.CursorX(),
-    //           m_TermScrollView.screen.CursorY());
+// Must be called before the input is actually sent to the shell, so that the screen still shows a pristine prompt.
+- (void)noteUserInput
+{
+    if( m_InputSincePrompt.exchange(true) )
+        return; // not the first input after the prompt
+
+    // Remember how the pristine command line looks like. This can't be done at the time the shell reports a new
+    // prompt, since the prompt is drawn only afterwards and can take arbitrarily long to appear (e.g. a prompt that
+    // queries Git status).
     auto lock = m_TermScrollView.screen.AcquireLock();
     m_BashCommandStartX = m_TermScrollView.screen.CursorX();
     m_BashCommandStartY = m_TermScrollView.screen.CursorY();
-
-    //    m_TermScrollView.screen.Unlock();
+    m_PristineCommandLineTail.clear();
+    const auto line = m_TermScrollView.screen.Buffer().LineFromNo(m_BashCommandStartY);
+    for( size_t i = std::max(m_BashCommandStartX, 0); i < line.size(); ++i )
+        m_PristineCommandLineTail.push_back(NormalizedSpace(line[i]));
 }
 
 - (double)bottomGapForLines:(int)_lines_amount
@@ -244,6 +270,8 @@ static const auto g_LongProcessDelay = 100ms;
 
     const auto s = m_Task->State();
     if( s == ShellTask::TaskState::Inactive || s == ShellTask::TaskState::Dead ) {
+        m_SeenPrompt = false;
+        m_InputSincePrompt = false;
         m_Task->ResizeWindow(m_TermScrollView.screen.Width(), m_TermScrollView.screen.Height());
         m_Task->Launch(m_InitalWD.c_str());
     }
@@ -272,6 +300,7 @@ static const auto g_LongProcessDelay = 100ms;
     auto esc = Task::EscapeShellFeed(_input);
     if( !esc.empty() ) {
         esc += ' ';
+        [self noteUserInput];
         m_Task->WriteChildInput(esc);
     }
 }
@@ -288,15 +317,28 @@ static const auto g_LongProcessDelay = 100ms;
     if( self.state != ShellTask::TaskState::Shell )
         return false;
 
-    auto virgin = false;
-    auto lock = m_TermScrollView.screen.AcquireLock();
-    if( auto line = m_TermScrollView.screen.Buffer().LineFromNo(m_BashCommandStartY); !line.empty() ) {
-        auto i = std::min(std::max(begin(line), std::begin(line) + m_BashCommandStartX), std::end(line));
-        auto e = std::end(line);
-        virgin = std::all_of(i, e, [](const ScreenBuffer::Space &sp) { return sp.l == 0 || sp.l == ' '; });
-    }
+    // The shell hasn't finished starting up yet, there's no command line at all.
+    if( !m_SeenPrompt )
+        return false;
 
-    return virgin;
+    // Nothing was typed since the shell printed the prompt - the command line must be empty.
+    if( !m_InputSincePrompt )
+        return true;
+
+    // Something was typed, but it might have been erased afterwards. Check if the command line looks exactly as it
+    // did before the first input.
+    auto lock = m_TermScrollView.screen.AcquireLock();
+    if( m_TermScrollView.screen.CursorX() != m_BashCommandStartX ||
+        m_TermScrollView.screen.CursorY() != m_BashCommandStartY )
+        return false;
+    const auto line = m_TermScrollView.screen.Buffer().LineFromNo(m_BashCommandStartY);
+    const size_t start = std::max(m_BashCommandStartX, 0);
+    if( line.size() < start || line.size() - start != m_PristineCommandLineTail.size() )
+        return false;
+    return std::equal(m_PristineCommandLineTail.begin(),
+                      m_PristineCommandLineTail.end(),
+                      line.begin() + start,
+                      [](char32_t _c, const ScreenBuffer::Space &_sp) { return _c == NormalizedSpace(_sp); });
 }
 
 - (void)runPasteMenu:(const std::vector<std::string> &)_strings
