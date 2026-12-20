@@ -52,4 +52,8 @@ These are the settings I've changed from the defaults:
 - Theme: Light
 - Tabs: shown
 - External editors: Sublime Text and Visual Studio Code, listed before vi and TextEdit
-- Hotkey for Show Terminal: `⌥⌘O` and `⇧⌃⌥⌘O`
+- Hotkeys: each of these keeps its default binding and has one alternative using Hyper (`⇧⌃⌥⌘`):
+  - Show Terminal: `⌥⌘O` and `⇧⌃⌥⌘O`
+  - Focus Left Panel: `⇧⌘←` and `⇧⌃⌥⌘H`
+  - Focus Right Panel: `⇧⌘→` and `⇧⌃⌥⌘L`
+  - Focus Overlapped Terminal: `⌃⌥Tab` and `⇧⌃⌥⌘J`
