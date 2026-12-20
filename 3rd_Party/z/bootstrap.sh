@@ -11,7 +11,7 @@ cd ${TMP_DIR}
 
 VER=1.3.2
 
-wget https://zlib.net/zlib-${VER}.tar.gz
+wget https://zlib.net/fossils/zlib-${VER}.tar.gz
 gunzip -c zlib-${VER}.tar.gz | tar xopf -
 
 cd zlib-${VER}
