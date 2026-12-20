@@ -12,6 +12,10 @@ When I'm inspecting changes I like to ask clarifying questions. Please don't tak
 
 Don't write anything to your persistent memory directory. Everything you need to know about this repository and our workflow lives in this file. If something seems worth remembering across sessions, tell me and I'll add it here myself.
 
+## 1.4. Copy suggested commit messages to my clipboard
+
+Whenever I ask for a commit message, show it to me and also copy it to my clipboard (`pbcopy`), so that I can paste it straight into my commit. The same goes for a message you adjust at my request.
+
 # 2. This repository is where my Nimble Commander comes from
 
 This is my personal copy of Nimble Commander. I build the app from this repository and install it on my own Mac from here, instead of downloading the official release. Upstream (https://github.com/mikekazakov/nimble-commander) is no longer maintained. My work lives on the `ati` branch, which carries the changes needed to build on my setup.
