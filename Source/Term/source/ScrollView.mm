@@ -200,6 +200,10 @@ static const NSEdgeInsets g_Insets = {.top = 2., .left = 5., .bottom = 2., .righ
 
 - (void)mouseDown:(NSEvent *)_event
 {
+    // The terminal view can be smaller than the scroll view - e.g. it covers only the occupied lines when overlapped.
+    // A click outside of it lands here and AppKit doesn't move the focus on its own in that case, so do it manually.
+    if( self.window.firstResponder != m_View )
+        [self.window makeFirstResponder:m_View];
     [m_View mouseDown:_event];
 }
 
