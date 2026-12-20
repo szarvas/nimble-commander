@@ -29,6 +29,11 @@
  */
 @property(nonatomic, readonly) bool isShellVirgin;
 @property(nonatomic) std::function<void()> onShellCWDChanged;
+
+/**
+ * Called once per a launched shell, when it reports its first prompt, i.e. when it becomes ready to accept commands.
+ */
+@property(nonatomic) std::function<void()> onShellFirstPrompt;
 @property(nonatomic) std::function<void()> onLongTaskStarted;
 @property(nonatomic) std::function<void()> onLongTaskFinished;
 @property(nonatomic, readonly) std::string cwd;

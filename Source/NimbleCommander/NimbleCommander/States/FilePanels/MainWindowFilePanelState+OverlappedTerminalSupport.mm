@@ -108,6 +108,9 @@ static const auto g_ConfigGapPath = "filePanel.general.bottomGapForOverlappedTer
         m_OverlappedTerminal->terminal.onShellCWDChanged = [=] {
             [static_cast<MainWindowFilePanelState *>(weakself) onOverlappedTerminalShellCWDChanged];
         };
+        m_OverlappedTerminal->terminal.onShellFirstPrompt = [=] {
+            [static_cast<MainWindowFilePanelState *>(weakself) onOverlappedTerminalShellFirstPrompt];
+        };
         m_OverlappedTerminal->terminal.onLongTaskStarted = [=] {
             [static_cast<MainWindowFilePanelState *>(weakself) onOverlappedTerminalLongTaskStarted];
         };
@@ -131,6 +134,17 @@ static const auto g_ConfigGapPath = "filePanel.general.bottomGapForOverlappedTer
             [pc GoToDirWithContext:r];
         }
     }
+}
+
+- (void)onOverlappedTerminalShellFirstPrompt
+{
+    // The shell can't be told to change its directory while it's starting up, so any panel activation or navigation
+    // that happened meanwhile was ignored. Now it's time to catch up.
+    auto pc = self.activePanelController;
+    if( !pc )
+        pc = m_LastFocusedPanelController;
+    if( pc )
+        [self synchronizeOverlappedTerminalWithPanel:pc];
 }
 
 - (void)onOverlappedTerminalLongTaskStarted

@@ -34,6 +34,7 @@ static const auto g_LongProcessDelay = 100ms;
     std::unique_ptr<Interpreter> m_Interpreter;
     std::string m_InitalWD;
     std::function<void()> m_OnShellCWDChanged;
+    std::function<void()> m_OnShellFirstPrompt;
     std::function<void()> m_OnLongTaskStarted;
     std::function<void()> m_OnLongTaskFinished;
     // Set when anything is sent to the shell as user input, reset when the shell is about to print a new prompt.
@@ -53,6 +54,7 @@ static const auto g_LongProcessDelay = 100ms;
 }
 
 @synthesize onShellCWDChanged = m_OnShellCWDChanged;
+@synthesize onShellFirstPrompt = m_OnShellFirstPrompt;
 @synthesize onLongTaskStarted = m_OnLongTaskStarted;
 @synthesize onLongTaskFinished = m_OnLongTaskFinished;
 
@@ -167,7 +169,11 @@ static const auto g_LongProcessDelay = 100ms;
 
     // The shell is about to print a fresh prompt, so whatever was typed before is gone.
     m_InputSincePrompt = false;
-    m_SeenPrompt = true;
+    if( !m_SeenPrompt.exchange(true) )
+        dispatch_to_main_queue([=] {
+            if( m_OnShellFirstPrompt )
+                m_OnShellFirstPrompt();
+        });
 
     if( _changed )
         dispatch_to_main_queue([=] {
