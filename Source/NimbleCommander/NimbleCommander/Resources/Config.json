@@ -630,27 +630,27 @@
                       /* Terminal Emulator */
                       "terminalFont": "Menlo-Regular, 13",
                       "terminalOverlayColor": "@whiteColor",
-                      "terminalForegroundColor": "#FFFFFF",
-                      "terminalBoldForegroundColor": "#FFFFFF",
-                      "terminalBackgroundColor": "#000000",
-                      "terminalSelectionColor": "#E5E5E5",
-                      "terminalCursorColor": "#666666",
+                      "terminalForegroundColor": "#000000",
+                      "terminalBoldForegroundColor": "#000000",
+                      "terminalBackgroundColor": "#FFFFFF",
+                      "terminalSelectionColor": "#B4D6FC",
+                      "terminalCursorColor": "#7F7F7F",
                       "terminalAnsiColor0": "#000000", // black
-                      "terminalAnsiColor1": "#990000", // red
-                      "terminalAnsiColor2": "#00A600", // green
-                      "terminalAnsiColor3": "#999900", // yellow
-                      "terminalAnsiColor4": "#0000B2", // blue
-                      "terminalAnsiColor5": "#B200B2", // magenta
-                      "terminalAnsiColor6": "#00A6B2", // cyan
-                      "terminalAnsiColor7": "#BFC2BF", // white
+                      "terminalAnsiColor1": "#C41A16", // red
+                      "terminalAnsiColor2": "#007400", // green
+                      "terminalAnsiColor3": "#9A6E00", // yellow
+                      "terminalAnsiColor4": "#1C00CF", // blue
+                      "terminalAnsiColor5": "#9B2393", // magenta
+                      "terminalAnsiColor6": "#007A87", // cyan
+                      "terminalAnsiColor7": "#808080", // white
                       "terminalAnsiColor8": "#666666", // bright black
                       "terminalAnsiColor9": "#E50000", // bright red
-                      "terminalAnsiColorA": "#00D900", // bright green
-                      "terminalAnsiColorB": "#E5E500", // bright yellow
-                      "terminalAnsiColorC": "#0000FF", // bright blue
-                      "terminalAnsiColorD": "#E500E5", // bright magenta
-                      "terminalAnsiColorE": "#00E5E5", // bright cyan
-                      "terminalAnsiColorF": "#E5E6E5", // bright white
+                      "terminalAnsiColorA": "#00A600", // bright green
+                      "terminalAnsiColorB": "#B58900", // bright yellow
+                      "terminalAnsiColorC": "#0A60FF", // bright blue
+                      "terminalAnsiColorD": "#D030D0", // bright magenta
+                      "terminalAnsiColorE": "#00A6B2", // bright cyan
+                      "terminalAnsiColorF": "#A0A0A0", // bright white
                       
                       /* Viewer */
                       "viewerFont": "Menlo-Regular, 13",
