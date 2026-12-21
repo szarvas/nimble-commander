@@ -6,6 +6,7 @@ struct MainWindowFilePanelState_OverlappedTerminalSupport {
     FilePanelOverlappedTerminal *terminal = nil;
     int bottom_gap = 0;
     bool did_hide_panels_for_long_task = false;
+    bool terminal_was_focused_before_long_task = false;
 };
 
 @interface MainWindowFilePanelState (OverlappedTerminalSupport)

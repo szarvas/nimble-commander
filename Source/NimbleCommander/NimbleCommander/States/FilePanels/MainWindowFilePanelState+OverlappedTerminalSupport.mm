@@ -151,6 +151,8 @@ static const auto g_ConfigGapPath = "filePanel.general.bottomGapForOverlappedTer
 {
     if( self.overlappedTerminalVisible && !self.isPanelsSplitViewHidden ) {
         m_OverlappedTerminal->did_hide_panels_for_long_task = true;
+        m_OverlappedTerminal->terminal_was_focused_before_long_task =
+            self.window.firstResponder == m_OverlappedTerminal->terminal.termView;
         [self hidePanelsSplitView];
     }
 }
@@ -159,7 +161,14 @@ static const auto g_ConfigGapPath = "filePanel.general.bottomGapForOverlappedTer
 {
     if( self.isPanelsSplitViewHidden && m_OverlappedTerminal->did_hide_panels_for_long_task ) {
         m_OverlappedTerminal->did_hide_panels_for_long_task = false;
-        [self showPanelsSplitView];
+        if( m_OverlappedTerminal->terminal_was_focused_before_long_task ) {
+            // the task was started from the terminal itself - bring the panels back, but leave the focus where it was
+            m_SplitView.hidden = false;
+            [self updateOverlappedTerminalVisibility];
+        }
+        else {
+            [self showPanelsSplitView];
+        }
     }
 }
 
