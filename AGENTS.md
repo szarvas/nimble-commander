@@ -57,3 +57,7 @@ These are the settings I've changed from the defaults:
   - Focus Left Panel: `⇧⌘←` and `⇧⌃⌥⌘H`
   - Focus Right Panel: `⇧⌘→` and `⇧⌃⌥⌘L`
   - Focus Overlapped Terminal: `⌃⌥Tab` and `⇧⌃⌥⌘J`
+  - Calculate Folders Sizes: `⇧⌥Return` and `⇧⌃⌥⌘Return`
+  - Copy Item Path: `⌥⌘C` and `⇧⌃⌥⌘C`
+  - Sync Panels: `⌥⌘U` and `⇧⌃⌥⌘U`
+- External tool shortcut: the built-in "Open System Terminal Here" tool, which has no shortcut by default, is bound to `⇧⌃⌥⌘T`. It's stored under `externalTools` in `Config.json`, not with the hotkeys above.
