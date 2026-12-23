@@ -17,6 +17,7 @@
 		CFF762262EDA3352002DD1EE /* _Term.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CFF762252EDA3352002DD1EE /* _Term.cpp */; };
 		CFF762342EDA3422002DD1EE /* _Term.mm in Sources */ = {isa = PBXBuildFile; fileRef = CFF762332EDA3422002DD1EE /* _Term.mm */; };
 		CFF762432EDC67C5002DD1EE /* _TermUT.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CFF762422EDC67C5002DD1EE /* _TermUT.cpp */; };
+		CFA71C0A2F9B3D0000A1B2C3 /* InputTranslator_UT.mm in Sources */ = {isa = PBXBuildFile; fileRef = CF0A49CC2516676A008EC7B0 /* InputTranslator_UT.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -417,6 +418,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CFF762432EDC67C5002DD1EE /* _TermUT.cpp in Sources */,
+				CFA71C0A2F9B3D0000A1B2C3 /* InputTranslator_UT.mm in Sources */,
 				CF5F3934242FCD2B004DF1F8 /* Term_IT.cpp in Sources */,
 				CFE08B3D23DCFC15007E99B8 /* Tests.cpp in Sources */,
 			);

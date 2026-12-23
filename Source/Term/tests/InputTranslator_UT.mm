@@ -440,6 +440,62 @@ TEST_CASE(PREFIX "Pasting")
     }
 }
 
+TEST_CASE(PREFIX "Left and right arrows")
+{
+    std::string output;
+    InputTranslatorImpl it;
+    it.SetOuput([&output](std::span<const std::byte> _bytes) {
+        output.append(reinterpret_cast<const char *>(_bytes.data()), _bytes.size());
+    });
+    auto press = [&](unichar _key, unsigned short _keycode, NSEventModifierFlags _flags) {
+        NSString *const chars = [NSString stringWithCharacters:&_key length:1];
+        NSEvent *const event =
+            [NSEvent keyEventWithType:NSEventTypeKeyDown
+                                   location:NSMakePoint(0, 0)
+                              modifierFlags:_flags | NSEventModifierFlagNumericPad | NSEventModifierFlagFunction
+                                  timestamp:0
+                               windowNumber:0
+                                    context:nil
+                                 characters:chars
+                charactersIgnoringModifiers:chars
+                                  isARepeat:false
+                                    keyCode:_keycode];
+        output.clear();
+        it.ProcessKeyDown(event);
+        return output;
+    };
+    const unsigned short left = 123;
+    const unsigned short right = 124;
+    SECTION("No modifiers")
+    {
+        CHECK(press(NSLeftArrowFunctionKey, left, 0) == "\x1B[D");
+        CHECK(press(NSRightArrowFunctionKey, right, 0) == "\x1B[C");
+    }
+    SECTION("No modifiers, application cursor keys")
+    {
+        it.SetApplicationCursorKeys(true);
+        CHECK(press(NSLeftArrowFunctionKey, left, 0) == "\x1BOD");
+        CHECK(press(NSRightArrowFunctionKey, right, 0) == "\x1BOC");
+    }
+    SECTION("Option moves by a word")
+    {
+        CHECK(press(NSLeftArrowFunctionKey, left, NSEventModifierFlagOption) == "\eb");
+        CHECK(press(NSRightArrowFunctionKey, right, NSEventModifierFlagOption) == "\ef");
+    }
+    SECTION("Option moves by a word, application cursor keys")
+    {
+        it.SetApplicationCursorKeys(true);
+        CHECK(press(NSLeftArrowFunctionKey, left, NSEventModifierFlagOption) == "\eb");
+        CHECK(press(NSRightArrowFunctionKey, right, NSEventModifierFlagOption) == "\ef");
+    }
+    SECTION("Option with other modifiers is a plain arrow")
+    {
+        const auto flags = NSEventModifierFlagOption | NSEventModifierFlagShift;
+        CHECK(press(NSLeftArrowFunctionKey, left, flags) == "\x1B[D");
+        CHECK(press(NSRightArrowFunctionKey, right, flags) == "\x1B[C");
+    }
+}
+
 } // namespace InputTranslatorTest
 
 #undef PREFIX

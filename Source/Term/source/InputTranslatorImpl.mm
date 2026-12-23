@@ -37,6 +37,9 @@ void InputTranslatorImpl::ProcessKeyDown(NSEvent *_event)
 
     const uint16_t unicode = [character characterAtIndex:0];
     const auto modflags = _event.modifierFlags;
+    const bool option_only =
+        (modflags & (NSEventModifierFlagOption | NSEventModifierFlagControl | NSEventModifierFlagCommand |
+                     NSEventModifierFlagShift)) == NSEventModifierFlagOption;
 
     std::optional<std::string_view> seq_resp;
     switch( unicode ) {
@@ -47,10 +50,16 @@ void InputTranslatorImpl::ProcessKeyDown(NSEvent *_event)
             seq_resp = m_ApplicationCursorKeys ? "\eOB" : "\e[B";
             break;
         case NSRightArrowFunctionKey:
-            seq_resp = m_ApplicationCursorKeys ? "\eOC" : "\e[C";
+            if( option_only ) // same as Terminal.app: move the caret one word forward
+                seq_resp = "\ef";
+            else
+                seq_resp = m_ApplicationCursorKeys ? "\eOC" : "\e[C";
             break;
         case NSLeftArrowFunctionKey:
-            seq_resp = m_ApplicationCursorKeys ? "\eOD" : "\e[D";
+            if( option_only ) // same as Terminal.app: move the caret one word backward
+                seq_resp = "\eb";
+            else
+                seq_resp = m_ApplicationCursorKeys ? "\eOD" : "\e[D";
             break;
         case NSF1FunctionKey:
             seq_resp = "\eOP";
